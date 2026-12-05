@@ -2,3 +2,4 @@ tableau/_apercu_*.twb
 tableau/extraits/
 __pycache__/
 *.log
+*.twbr

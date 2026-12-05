@@ -1,1 +1,5 @@
 outil,date,debut,fin,tache,blocage
+tableau,2026-12-05,14:30,19:38,"classeur généré par script (10 feuilles, 3 tableaux de bord) + extraits Hyper","Tableau Public refuse les sources non extraites ; 6 erreurs de format XML avant ouverture"
+looker_studio,2026-12-05,19:45,20:48,"connexion BigQuery, champs calculés, 2 pages, enregistrement","conditions d'utilisation à accepter avant la 2e source ; tableau SAE groupé à tort (49 lignes au lieu de 64)"
+qlik,2026-12-05,20:50,21:15,"compte d'essai + droit et clé API","adresse e-mail professionnelle exigée ; clé API limitée à 1 jour"
+qlik,2026-12-05,21:15,21:41,"script de chargement, 3 feuilles, recette par l'API","format % arrondi à l'entier sans message ; tableau non exportable en image"
