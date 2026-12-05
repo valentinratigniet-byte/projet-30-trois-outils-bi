@@ -37,3 +37,12 @@ Dans chaque source, passe `dep` en type **Géo → Département** (sinon la cart
 1. Reporte les 10 valeurs affichées dans `recette.csv` (colonne `looker_studio`).
 2. Partager → **Toute personne disposant du lien peut consulter**.
 3. Fais 3 captures en 1600 × 900 dans `captures/looker_*.png`.
+
+## Réalisé le 05/12/2026 (Data Studio, ex-Looker Studio)
+Rapport : https://datastudio.google.com/reporting/8be34af7-5d95-49a8-9437-8e6257b49d63 (privé pour l'instant, partage par lien à activer à la publication).
+- Page 1 : 3 fiches (R03, R01, R02) + taux 2023 par département + passages par année.
+- Page 2 : 64 services (R09), taux pondéré (R10), tableau SAE.
+- Piège rencontré : le tableau groupé par nom d'établissement donne 49 lignes et additionne les taux ; il faut `finess` + `type` comme dimensions pour retrouver 64 lignes.
+- Piège : une apostrophe dans un nom de champ calculé s'affiche `&apos;` dans le panneau.
+- Non fait : page « jours et pics » (R07, R08) et R06, faute de la source `fait_passages_jour`.
+- 1er accès à « Ajouter des données » : Data Studio exige d'accepter ses conditions d'utilisation (à faire soi-même).
