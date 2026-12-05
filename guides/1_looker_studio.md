@@ -23,7 +23,7 @@ Dans chaque source, passe `dep` en type **Géo → Département** (sinon la cart
 
 ## Page 2 : Territoires
 - **Carte remplie** (source `annuel_dep`, filtre 2023) : lieu `dep`, couleur = taux de recours. L'Aisne doit être la plus foncée, à 4 059,79 (R05).
-- **Indice par jour de la semaine** (source `fait_passages_jour`) : dimension `jour_semaine`, triée par `num_jour_semaine`. Mesure = champ calculé `AVG(nb_passages)`. Pour obtenir l'indice, divise par la moyenne globale dans un second champ (`AVG(nb_passages) / 1360.3` au besoin, la valeur exacte est à lire dans `reference.csv`). Le lundi doit valoir 1,10 (R07).
+- **Indice par jour de la semaine** (source `fait_passages_jour`) : dimension `jour_semaine`, triée par `num_jour_semaine`. Mesure = champ calculé `AVG(nb_passages)`. Pour obtenir l'indice, divise par la moyenne globale dans un second champ : `AVG(nb_passages) / 1053.4`, 1 053,4 étant la moyenne de toutes les journées. Le lundi doit valoir 1,10 (R07).
 - **Journées de pic** : fiche `COUNT` avec un filtre `jour_pic = true`, valeur attendue 130 (R08), puis un tableau des dates.
 
 ## Page 3 : Épidémies et établissements
