@@ -6,6 +6,8 @@ Les données sont celles des urgences des Hauts-de-France, 2017-2023 : DREES (pa
 
 ## Résultat
 
+- Tableau Public : [classeur en ligne](https://public.tableau.com/app/profile/valentin.ratigniet/viz/urgences_hdf)
+
 | | Data Studio (ex-Looker Studio) | Tableau Public | Qlik Cloud |
 |---|---|---|---|
 | Source | BigQuery | Extraits Hyper | Fichiers CSV + script de chargement |
@@ -18,6 +20,7 @@ Les données sont celles des urgences des Hauts-de-France, 2017-2023 : DREES (pa
 <td><b>Qlik Cloud</b><br><img src="captures/qlik_feuille1.png" width="420"></td></tr>
 <tr><td><img src="captures/looker_page2.png" width="420"></td>
 <td><img src="captures/qlik_feuille2.png" width="420"></td></tr>
+<tr><td colspan="2"><b>Tableau Public</b><br><img src="captures/tableau_tdb3.png" width="850"></td></tr>
 </table>
 
 ## Contenu du dépôt
