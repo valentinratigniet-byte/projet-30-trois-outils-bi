@@ -72,3 +72,15 @@ print(r.to_string(index=False))
 # Auto-contrôles : le socle doit coller au projet 23 publié
 assert len(dep) == 5 and len(sae) == 64
 assert abs(float(r.loc[5, "valeur"]) - 8.1) < 0.05, "le +8,1 % du Pas-de-Calais (README projet 23) n'est pas retrouvé"
+
+# Tables d'agrégats pour les outils sans moteur de jointure simple (Tableau Public, fichiers plats)
+an.merge(dep, on="dep").rename(columns={"nb_passages": "passages"}).to_csv(OUT / "annuel_dep.csv", index=False)
+heb = p.groupby(["dep", "semaine"], as_index=False).agg(passages=("nb_passages", "sum"), jours=("nb_passages", "size"))
+heb = heb[heb["jours"] == 7].drop(columns="jours")  # semaines complètes, comme projet-23 rapprocher_epidemies()
+heb["semaine"] = heb["semaine"].astype(str)
+heb.merge(epi, on=["dep", "semaine"]).merge(dep, on="dep").to_csv(OUT / "hebdo_epidemies.csv", index=False)
+# Contours + taux 2023 : carte en polygones (Tableau), ordre des points explicite
+ct = lire("contours_hdf.csv")
+ct["ordre"] = ct.groupby(["dep", "morceau", "anneau"]).cumcount()
+ct["forme"] = ct["dep"] + "-" + ct["morceau"].astype(str) + "-" + ct["anneau"].astype(str)
+ct.merge(taux23.rename("taux_recours_2023").reset_index(), on="dep").merge(dep, on="dep").to_csv(OUT / "carte_taux_2023.csv", index=False)
