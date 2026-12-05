@@ -1,0 +1,11 @@
+code,indicateur,valeur
+R01,"Passages 2023, région",1989704.50
+R02,"Évolution des passages 2019 → 2023, région (%)",-2.55
+R03,"Taux de recours 2023, région (pour 10 000 hab.)",3320.49
+R04,Taux de recours 2023 le plus élevé : département,02
+R05,Taux de recours 2023 le plus élevé : valeur,4059.79
+R06,"Évolution 2019 → 2023, Pas-de-Calais (%)",8.08
+R07,"Indice du lundi, région (1 = journée moyenne)",1.10
+R08,"Nombre de journées de pic (> 99e centile du département), 2017-2023",130
+R09,Nombre de services d'urgence (SAE 2023),64
+R10,"Taux d'hospitalisation moyen pondéré, services qui le déclarent (%)",20.74
