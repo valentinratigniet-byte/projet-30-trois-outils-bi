@@ -8,4 +8,4 @@ R06,"Évolution 2019 → 2023, Pas-de-Calais (%)",8.08,non construit (source fai
 R07,"Indice du lundi, région (1 = journée moyenne)",1.10,non construit (source fait_passages_jour non ajoutée),non relu à l'écran,"1,10"
 R08,"Nombre de journées de pic (> 99e centile du département), 2017-2023",130,non construit (source fait_passages_jour non ajoutée),non relu à l'écran,130
 R09,Nombre de services d'urgence (SAE 2023),64,"64 (après dimension type, sinon 49 lignes)",non relu à l'écran,64
-R10,"Taux d'hospitalisation moyen pondéré, services qui le déclarent (%)",20.74,"0,21 (= 20,7 %, pondéré)","20,74 %","20,74 %"
+R10,"Taux d'hospitalisation moyen pondéré, services qui le déclarent (%)",20.74,"20,74 % (pondéré, champ au format pourcentage)","20,74 %","20,74 %"

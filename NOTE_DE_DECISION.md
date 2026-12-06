@@ -27,7 +27,7 @@ Le même tableau de bord (3 pages, 10 chiffres clés) a été construit dans les
 
 - **Data Studio** : un tableau groupé par nom d'établissement affichait **49 lignes au lieu de 64** et additionnait les taux des services homonymes. Il faut grouper par FINESS et par type de service.
 - **Qlik** : un format pourcentage écrit avec un point alors que le séparateur décimal est la virgule **arrondit à l'entier sans aucun message** (−3 % au lieu de −2,55 %).
-- **Tableau Public** : il refuse toute source qui n'est pas un extrait, et la carte des départements n'a pas pu être affichée. Elle a été remplacée par un classement.
+- **Tableau Public** : il refuse toute source qui n'est pas un extrait. La carte des départements restait vide tant qu'un champ de dimension était placé en info-bulle : il faut le mettre en détail. De même, une palette de couleurs par valeur est ignorée une fois publiée en ligne : il faut passer par une couleur numérique.
 - **Tous les outils** : le taux de recours se calcule sur les passages **agrégés à l'année** avant d'y joindre la population. Une jointure naïve donne 9,1 au lieu de 3 320 pour 10 000 habitants.
 
 ## Limites de cette note
