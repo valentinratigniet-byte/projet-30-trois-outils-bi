@@ -1,0 +1,40 @@
+{
+  "_inherit": true,
+  "color": "#1C2733",
+  "fontSize": "13px",
+  "backgroundColor": "#F4F6F8",
+  "dataColors": {
+    "primaryColor": "#137A8B",
+    "othersColor": "#5E6B7A",
+    "nullColor": "#DCE2E8"
+  },
+  "palettes": {
+    "data": [
+      {"name": "Petrol & Ambre", "translation": "Petrol & Ambre", "propertyValue": "p30", "type": "row",
+       "scale": ["#137A8B", "#E4A93C", "#0C5563", "#A9CCD3", "#5E6B7A"]}
+    ],
+    "ui": [
+      {"name": "Petrol & Ambre", "colors": ["#FFFFFF", "#F4F6F8", "#DCE2E8", "#A9CCD3", "#137A8B", "#0C5563", "#E4A93C", "#2FA36B", "#D9534F", "#5E6B7A", "#1C2733"]}
+    ]
+  },
+  "scales": [
+    {"name": "Pétrole séquentiel", "translation": "Pétrole séquentiel", "type": "gradient", "propertyValue": "p30sg",
+     "scale": ["#EAF1F2", "#A9CCD3", "#137A8B", "#0C5563"]}
+  ],
+  "object": {
+    "title": {
+      "main": {"color": "#0C5563", "fontSize": "15px"},
+      "subTitle": {"color": "#5E6B7A"}
+    },
+    "label": {"name": {"color": "#5E6B7A"}, "value": {"color": "#5E6B7A"}},
+    "axis": {"title": {"color": "#5E6B7A"}, "label": {"name": {"color": "#5E6B7A"}}, "line": {"major": {"color": "#DCE2E8"}}},
+    "grid": {"line": {"major": {"color": "#EEF1F4"}, "minor": {"color": "#F4F6F8"}}}
+  },
+  "sheet": {
+    "title": {
+      "private": {"titleBackgroundColor": "#0C5563", "titleBackgroundGradientColor": "#137A8B"},
+      "approved": {"titleBackgroundColor": "#0C5563", "titleBackgroundGradientColor": "#137A8B"},
+      "published": {"titleBackgroundColor": "#0C5563", "titleBackgroundGradientColor": "#137A8B"}
+    }
+  }
+}

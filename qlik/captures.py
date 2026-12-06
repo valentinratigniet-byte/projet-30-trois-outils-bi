@@ -4,7 +4,7 @@ import time
 from construire import HOTE, RACINE, api, app_id, requests, ENTETE
 
 app = app_id()
-for n in (1, 2):  # ponytail: feuille 3 (tableau) plante dans le moteur de rendu des rapports, capture faite à la main
+for n in (1, 2, 3):  # pas d'objet « table » : il fait planter le moteur de rendu des rapports
     r = requests.post(f"{HOTE}/api/v1/reports", headers=ENTETE, timeout=60, json={
         "type": "sense-image-1.0",
         "senseImageTemplate": {"appId": app, "visualization": {"id": f"p30-f{n}", "type": "sheet", "widthPx": 1600, "heightPx": 900}},

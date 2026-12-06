@@ -143,47 +143,91 @@ def cube(dims, mesures, largeur, **kw):
             "qInitialDataFetch": [{"qWidth": n, "qHeight": largeur}], **kw}
 
 
-def kpi(code, fmt=NB2):
-    libelle, expr = MESURES[code]
-    return "kpi", libelle, cube([], [mesure(libelle, expr, fmt)], 1), {}
+PETROLE, PROFOND, CLAIR, AMBRE, HAUSSE, BAISSE = "#137A8B", "#0C5563", "#A9CCD3", "#E4A93C", "#D9534F", "#2FA36B"
 
 
-def barres(titre, dims, mesures, tri=None):
+def kpi(libelle, expr, fmt=NB2, couleur=PETROLE):
+    m = mesure(libelle, expr, fmt)
+    m["qDef"]["conditionalColoring"] = {"useConditionalColoring": False, "singleColor": 3, "paletteSingleColor": {"index": -1, "color": couleur}}
+    return "kpi", libelle, cube([], [m], 1), {"textAlign": "left", "fontSize": "M"}
+
+
+def couleur_expr(expr):  # une couleur par barre, calculée par Qlik (mise en avant d'une seule valeur, ou hausse / baisse)
+    return {"color": {"auto": False, "mode": "byExpression", "expressionIsColor": True, "expressionLabel": "", "colorExpression": expr}}
+
+
+def barres(titre, dims, mesures, tri=None, couleur=None, horizontal=False):
     hc = cube(dims, mesures, 500)
     if tri is not None:
         hc["qInterColumnSortOrder"] = tri
-    return "barchart", titre, hc, {"orientation": "vertical", "dataPoint": {"showLabels": True}, "color": {"auto": True},
-                                   "legend": {"show": False}, "dimensionAxis": {"show": "all", "dock": "near"}, "measureAxis": {"show": "all", "dock": "near"},
-                                   "gridlines": {"auto": True}, "barGrouping": {"grouping": "grouped"}}
+    if couleur:
+        mesures[0]["qAttributeExpressions"] = [{"qExpression": couleur, "id": "colorByExpression"}]
+    return "barchart", titre, hc, {"orientation": "horizontal" if horizontal else "vertical", "dataPoint": {"showLabels": True},
+                                   "legend": {"show": False}, "dimensionAxis": {"show": "labels", "dock": "near"},
+                                   "measureAxis": {"show": "none", "dock": "near"}, "gridlines": {"auto": False, "spacing": 0},
+                                   "barGrouping": {"grouping": "grouped"},
+                                   **(couleur_expr(couleur) if couleur else {"color": {"auto": False, "mode": "primary", "paletteColor": {"color": CLAIR}}})}
 
 
-def tableau(titre, dims, mesures):
-    hc = cube(dims, mesures, 100)
-    hc["qInterColumnSortOrder"] = [len(dims)] + list(range(len(dims))) + list(range(len(dims) + 1, len(dims) + len(mesures)))
-    return "table", titre, hc, {"totals": {"show": True, "position": "noTotals"}, "scrolling": {"horizontal": True}}
+def aire(titre, dim_, mes):
+    return "linechart", titre, cube([dim_], [mes], 1000), {
+        "lineType": "area", "dataPoint": {"show": False}, "legend": {"show": False},
+        "preferContinuousAxis": True, "showMiniChartForContinuousAxis": False,
+        "dimensionAxis": {"show": "labels", "dock": "near"}, "measureAxis": {"show": "labels", "dock": "near"},
+        "color": {"auto": False, "mode": "primary", "paletteColor": {"color": PETROLE}}}
 
+
+TAUX_DEP = "10000 * Sum({<annee={2023}>} passages) / Sum({<annee={2023}>} population)"
+EVOL_DEP = "Sum({<annee={2023}>} passages) / Sum({<annee={2019}>} passages) - 1"
+INDICE = "Avg(j_nb_passages) / Avg(TOTAL j_nb_passages)"
+HOSP_DEP = "Sum({<declare_hospit={1}>} hospitalisations) / Sum({<declare_hospit={1}>} PASSU)"
+UN = lambda e: f"If(Rank(TOTAL {e}) = 1, '{AMBRE}', '{CLAIR}')"  # la valeur la plus haute en ambre, les autres en pétrole clair
 
 # feuille -> [(objet, col, row, colspan, rowspan)] sur une grille 24 x 12
 FEUILLES = {
     "Vue régionale": [
-        (kpi("R01", NB2), 0, 0, 8, 3), (kpi("R03"), 8, 0, 8, 3), (kpi("R02", PCT), 16, 0, 8, 3),
-        (barres("Taux de recours 2023 par département", [dim("libelle_dep", "Département")], [mesure("Taux de recours 2023", TAUX)], [1, 0]), 0, 3, 12, 9),
-        (barres("Passages par année", [dim("annee", "Année")], [mesure("Passages", "Sum(passages)", NB)]), 12, 3, 12, 9),
+        (kpi(*MESURES["R01"], NB), 0, 0, 6, 3), (kpi(*MESURES["R03"]), 6, 0, 6, 3),
+        (kpi(*MESURES["R02"], PCT, BAISSE), 12, 0, 6, 3), (kpi(*MESURES["R08"], NB), 18, 0, 6, 3),
+        (aire("Passages mensuels, 5 départements (le creux de 2020 = confinements)",
+              dim("=Date(MonthStart(j_date), 'YYYY')", "Mois", {"qSortByNumeric": 1}), mesure("Passages", "Sum(j_nb_passages)", NB)), 0, 3, 15, 9),
+        (barres("Taux de recours 2023 par département", [dim("libelle_dep", "Département")], [mesure("Taux de recours 2023", TAUX_DEP)],
+                [1, 0], couleur=UN(TAUX_DEP), horizontal=True), 15, 3, 9, 9),
     ],
     "Territoires et rythme": [
-        (kpi("R05"), 0, 0, 8, 3), (kpi("R06", PCT), 8, 0, 8, 3), (kpi("R08", NB), 16, 0, 8, 3),
-        (barres("Indice par jour de la semaine (1 = journée moyenne)",
+        (kpi(*MESURES["R05"]), 0, 0, 6, 3), (kpi(*MESURES["R06"], PCT, HAUSSE), 6, 0, 6, 3),
+        (kpi(*MESURES["R07"]), 12, 0, 6, 3), (kpi(*MESURES["R08"], NB), 18, 0, 6, 3),
+        (barres("Indice par jour de la semaine (1 = journée moyenne) : le lundi en tête",
                 [dim("=Dual(j_jour_semaine, j_num_jour_semaine)", "Jour", {"qSortByNumeric": 1})],
-                [mesure("Indice", "Avg(j_nb_passages) / Avg(TOTAL j_nb_passages)")]), 0, 3, 12, 9),
-        (barres("Journées de pic par département (2017-2023)", [dim("dep", "Département")], [mesure("Journées de pic", "Sum(j_pic)", NB)]), 12, 3, 12, 9),
+                [mesure("Indice", INDICE)], couleur=UN(INDICE)), 0, 3, 12, 9),
+        (barres("Évolution des passages 2019 → 2023 : hausse en rouge, baisse en vert", [dim("libelle_dep", "Département")],
+                [mesure("Évolution", EVOL_DEP, PCT)], [1, 0], couleur=f"If({EVOL_DEP} >= 0, '{HAUSSE}', '{BAISSE}')", horizontal=True), 12, 3, 12, 9),
     ],
     "Établissements (SAE 2023)": [
-        (kpi("R09", NB), 0, 0, 12, 3), (kpi("R10", PCT), 12, 0, 12, 3),
-        (tableau("Services d'urgence", [dim("etablissement", "Établissement"), dim("dep", "Dép."), dim("finess", "FINESS"), dim("type", "Type")],
-                 [mesure("Passages", "Sum(PASSU)", NB), mesure("Taux d'hospitalisation", "Sum(hospitalisations) / Sum(PASSU)", PCT),
-                  mesure("Part des 80 ans et plus", "Sum(part_80 * PASSU) / Sum(PASSU)", PCT)]), 0, 3, 24, 9),
+        (kpi(*MESURES["R09"], NB), 0, 0, 8, 3), (kpi(*MESURES["R10"], PCT), 8, 0, 8, 3),
+        (kpi("Part des 80 ans et plus", "Sum(part_80 * PASSU) / Sum(PASSU)", PCT), 16, 0, 8, 3),
+        (barres("Taux d'hospitalisation par département", [dim("libelle_dep", "Département")], [mesure("Taux d'hospitalisation", HOSP_DEP, PCT)],
+                [1, 0], couleur=UN(HOSP_DEP), horizontal=True), 0, 3, 10, 9),
+        (barres("Passages par service d'urgence (64 services, 2023)", [dim("=etablissement & If(type <> 'GEN', ' · ' & type)", "Service")], [mesure("Passages", "Sum(PASSU)", NB)],
+                [1, 0], horizontal=True), 10, 3, 14, 9),
     ],
 }
+
+
+def theme(m, doc):
+    """Envoie le thème qlik/theme/ (remplacé s'il existe) et l'applique à l'app."""
+    import io, zipfile
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as f:
+        for fichier in (pathlib.Path(__file__).parent / "theme").iterdir():
+            f.write(fichier, fichier.name)
+    for t in api("GET", "themes").get("data", []):
+        if t.get("qextFilename") == "p30-petrol-ambre":
+            requests.delete(f"{HOTE}/api/v1/themes/{t['id']}", headers=ENTETE, timeout=60)
+    t = api("POST", "themes", files={"file": ("p30-petrol-ambre.zip", z.getvalue(), "application/zip")})
+    props = m.appel(doc, "GetAppProperties")["qProp"]
+    props["theme"] = t.get("qextFilename") or t["id"]
+    m.appel(doc, "SetAppProperties", props)
+    print("thème", props["theme"])
 
 
 def feuilles(m, doc):
@@ -221,4 +265,5 @@ if __name__ == "__main__":
         raise SystemExit(1)
     m.appel(doc, "DoSave")
     recette(m, doc)
+    theme(m, doc)
     feuilles(m, doc)
