@@ -7,6 +7,7 @@ Les données sont celles des urgences des Hauts-de-France, 2017-2023 : DREES (pa
 ## Résultat
 
 - Tableau Public : [classeur en ligne](https://public.tableau.com/app/profile/valentin.ratigniet/viz/urgences_hdf_17965499959570)
+- Data Studio : [rapport en ligne](https://lookerstudio.google.com/reporting/8be34af7-5d95-49a8-9437-8e6257b49d63) (requêtes BigQuery plafonnées à environ 20 visites par jour ; au-delà, le rapport affiche une erreur jusqu'au lendemain)
 
 | | Data Studio (ex-Looker Studio) | Tableau Public | Qlik Cloud |
 |---|---|---|---|
