@@ -31,7 +31,7 @@ Les données sont celles des urgences des Hauts-de-France, 2017-2023 : DREES (pa
 
 | Dossier | Rôle |
 |---|---|
-| [`socle/`](socle/) | Préparation des données (`preparer.py`), chargement BigQuery, **dictionnaire des mesures** avec leurs pièges |
+| [`socle/`](socle/) | Préparation des données (`preparer.py`), recette hors outils rejouée par la CI (`verifier.py`), chargement BigQuery, **dictionnaire des mesures** avec leurs pièges |
 | [`data/`](data/) | Tables prêtes à l'emploi + `reference.csv`, les 10 valeurs attendues |
 | [`tableau/`](tableau/) | `generer_twb.py` écrit le classeur, `extraits.py` produit les extraits Hyper exigés par Tableau Public |
 | [`qlik/`](qlik/) | `construire.py` crée l'app, envoie les données, écrit le script, crée les 3 feuilles et vérifie la recette ; `captures.py` exporte les feuilles en PNG |

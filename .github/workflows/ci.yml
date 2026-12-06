@@ -1,0 +1,25 @@
+# Recette hors outils (les 10 chiffres recalculés depuis data/) + génération du classeur Tableau.
+# Data Studio (BigQuery) et Qlik Cloud (essai, clé API) ne se testent pas en CI : leur recette est dans recette.csv.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  recette:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas
+      - name: Les 10 chiffres de référence
+        run: python socle/verifier.py
+      - name: Classeur Tableau généré et XML valide
+        run: |
+          python tableau/generer_twb.py
+          python -c "import xml.etree.ElementTree as E; E.parse('tableau/urgences_hdf.twb'); print('twb ok')"
