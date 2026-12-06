@@ -31,6 +31,7 @@ SOURCES = {
                 ("taux_2023", "Taux de recours 2023", f"10000 * SUM(IF {T23} THEN [passages] END) / SUM(IF {T23} THEN [population] END)", "n#,##0.00"),
                 ("taux", "Taux de recours (pour 10 000 hab.)", "10000 * SUM([passages]) / SUM([population])", "n#,##0.00"),
                 ("evol", "Évolution 2019 → 2023", "SUM(IF [annee] = 2023 THEN [passages] END) / SUM(IF [annee] = 2019 THEN [passages] END) - 1", "p0.00%"),
+                ("sens", "Hausse (1) ou baisse (0)", "IIF(SUM(IF [annee] = 2023 THEN [passages] END) / SUM(IF [annee] = 2019 THEN [passages] END) - 1 >= 0, 1, 0)", "n0"),
                 ("evol_hausse", "Hausse vs 2019", f"IF {EVOL_FX} >= 0 THEN {EVOL_FX} END", FLECHES),
                 ("evol_baisse", "Baisse vs 2019", f"IF {EVOL_FX} < 0 THEN {EVOL_FX} END", FLECHES),
                 ("taux_dep", "Taux de recours 2023 du département", TAUX_DEP, "n#,##0.00"),
@@ -197,7 +198,7 @@ F = [
     # Page 1
     kpi("K Passages 2023", "annuel", usr("annuel", "passages_2023"), "Passages aux urgences 2023", "vs 2019",
         hausse=usr("annuel", "evol_hausse"), baisse=usr("annuel", "evol_baisse")),
-    kpi("K Taux 2023", "annuel", usr("annuel", "taux_2023"), "Taux de recours 2023", "passages pour 10 000 habitants"),
+    kpi("K Taux 2023", "annuel", usr("annuel", "taux_2023"), "Taux de recours 2023", "pour 10 000 habitants"),
     kpi("K Évolution", "annuel", usr("annuel", "evol"), "Évolution 2019 → 2023", "région, années complètes"),
     kpi("K Pics", "jour", usr("jour", "pics"), "Journées de pic", "au-dessus du 99e centile, 2017-2023"),
     mini_courbe("S Passages", "annuel", ANNEE_C, inst("annuel", "passages", "Sum", "sum", "qk")),
@@ -211,18 +212,19 @@ F = [
     # Page 2
     kpi("K Taux max", "annuel", usr("annuel", "taux_max"), "Recours le plus élevé", "pour 10 000 hab. : Aisne"),
     kpi("K Pas-de-Calais", "annuel", usr("annuel", "evol_62"), "Pas-de-Calais", "évolution des passages 2019 → 2023"),
-    kpi("K Lundi", "jour", usr("jour", "indice_lundi"), "Indice du lundi", "1 = journée moyenne : jour le plus chargé"),
+    kpi("K Lundi", "jour", usr("jour", "indice_lundi"), "Indice du lundi", "jour le plus chargé (1 = moyenne)"),
     kpi("K Pics 2", "jour", usr("jour", "pics"), "Journées de pic", "26 par département, 2017-2023"),
     feuille("Carte", "carte", rows=[LAT], cols=[LON], mark="Polygon", titre="Taux de recours 2023 (pour 10 000 hab.)",
             enc=[("color", TAUX_C), ("path", inst("carte", "ordre", suf="ok")), ("lod", inst("carte", "forme")),
                  ("lod", inst("carte", "libelle_dep"))], degrade=(TAUX_C, SEQ), cacher_axes=[(LAT, "rows"), (LON, "cols")]),
     feuille("Chaleur jour x mois", "jour", rows=[inst("jour", "jour_semaine")], cols=[inst("jour", "date", "Month", "mn", "ok")], mark="Square",
             enc=[("color", usr("jour", "indice")), ("text", usr("jour", "indice"))], etiquettes=True,
-            titre="Saisonnalité : indice par jour et par mois (1 = journée moyenne)", degrade=(usr("jour", "indice"), SEQ),
+            titre="Saisonnalité : indice par jour et par mois (1 = journée moyenne)", degrade=(usr("jour", "indice"), ("#F4F8F9", "#D5E7EA", CLAIR, "#6FAFBB")),
             tri=(inst("jour", "jour_semaine"), inst("jour", "num_jour_semaine", "Min", "min", "qk"), "ASC")),
-    feuille("Pics par département", "jour", rows=[inst("jour", "dep")], cols=[usr("jour", "pics")], mark="Bar", couleur=CLAIR,
-            enc=[("text", usr("jour", "pics"))], etiquettes=True, titre="Journées de pic par département",
-            cacher_axes=[(usr("jour", "pics"), "cols")]),
+    feuille("Évolution par département", "annuel", rows=[inst("annuel", "libelle_dep")], cols=[usr("annuel", "evol")], mark="Bar",
+            enc=[("color", usr("annuel", "sens")), ("text", usr("annuel", "evol"))], etiquettes=True, degrade=(usr("annuel", "sens"), [BAISSE, HAUSSE]),
+            titre=[("Évolution des passages 2019 → 2023 : ", PROFOND), ("hausse", HAUSSE), (" · ", ARDOISE), ("baisse", BAISSE)],
+            cacher_axes=[(usr("annuel", "evol"), "cols")], tri=(inst("annuel", "libelle_dep"), usr("annuel", "evol"), "DESC")),
     # Page 3
     kpi("K Services", "sae", usr("sae", "services"), "Services d'urgence", "SAE 2023, 5 départements"),
     kpi("K Hospit", "sae", usr("sae", "hospit"), "Taux d'hospitalisation", "pondéré par les passages"),
@@ -276,9 +278,10 @@ class Tdb:
 
 def tdb(nom, titre, sous_titre, construire):
     t = Tdb()
+    t.texte(0, 0, W, H, "", fond=FOND)  # fond pleine largeur : sans lui, Tableau étire le contenu jusqu'au bord droit
     # Panneau latéral pétrole : titre, navigation, sources
     t.texte(0, 0, 230, H, "", fond=PROFOND)
-    t.texte(18, 24, 200, 90, run("URGENCES", 11, CLAIR, True) + br() + run("Hauts-de-France", 15, BLANC, True) + br() + run("2017-2023 · 5 dép.", 9, CLAIR))
+    t.texte(14, 24, 212, 90, run("URGENCES", 11, CLAIR, True) + br() + run("Hauts-de-France", 14, BLANC, True) + br() + run("2017-2023 · 5 dép.", 9, CLAIR))
     nav = "".join(run(("●  " if p == nom else "○  ") + p.split(". ", 1)[1], 11, AMBRE if p == nom else BLANC, p == nom) + br() for p in PAGES)
     t.texte(18, 150, 200, 110, run("PAGES (onglets)", 8, CLAIR, True) + br() + nav)
     t.texte(18, 640, 200, 240, run("SOURCES", 8, CLAIR, True) + br() + run("DREES : passages quotidiens", 9, BLANC) + br()
@@ -318,7 +321,7 @@ def p2(t):
     rangee_kpi(t, [("K Taux max", None), ("K Pas-de-Calais", None), ("K Lundi", None), ("K Pics 2", None)])
     bloc(t, "Carte", 260, 236, 560, 646)
     bloc(t, "Chaleur jour x mois", 836, 236, 724, 400)
-    bloc(t, "Pics par département", 836, 652, 724, 230)
+    bloc(t, "Évolution par département", 836, 652, 724, 230)
 
 
 def p3(t):
