@@ -16,10 +16,11 @@ Les données sont celles des urgences des Hauts-de-France, 2017-2023 : DREES (pa
 | Coût | 0 € | 0 €, mais tout est public | Essai de 30 jours |
 
 <table>
-<tr><td><b>Data Studio</b><br><img src="captures/looker_page1.png" width="420"></td>
+<tr><td><b>Data Studio</b> (même charte, appliquée dans l'interface)<br><img src="captures/looker_page1.png" width="420"></td>
 <td><b>Qlik Cloud</b><br><img src="captures/qlik_feuille1.png" width="420"></td></tr>
 <tr><td><img src="captures/looker_page2.png" width="420"></td>
 <td><img src="captures/qlik_feuille2.png" width="420"></td></tr>
+<tr><td></td><td><img src="captures/qlik_feuille3.png" width="420"></td></tr>
 <tr><td colspan="2"><b>Tableau Public</b> (charte Petrol &amp; Ambre des rapports Power BI du portfolio)<br><img src="captures/tableau_page1.png" width="850"></td></tr>
 <tr><td><img src="captures/tableau_page2.png" width="420"></td>
 <td><img src="captures/tableau_page3.png" width="420"></td></tr>
