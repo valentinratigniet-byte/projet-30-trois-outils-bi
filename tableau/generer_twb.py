@@ -240,6 +240,7 @@ F = [
 ]
 
 # ---------- Tableaux de bord : tout est flottant, en pixels sur 1600 x 900 ----------
+# Contenu arrêté à x = 1560 : Tableau Public agrandit le rendu d'environ 1 %, une marge de 20 px serait coupée.
 W, H = 1600, 900
 PAGES = ["1. Vue régionale", "2. Territoires", "3. Épidémies et établissements"]
 
@@ -284,7 +285,7 @@ def tdb(nom, titre, sous_titre, construire):
             + run("INSEE : population", 9, BLANC) + br() + run("ODISSE : épidémies", 9, BLANC) + br() + run("SAE 2023 : 64 services", 9, BLANC) + br() + br()
             + run("Recette : 10 chiffres contrôlés", 8, CLAIR) + br() + run("dans Tableau, Data Studio et Qlik", 8, CLAIR) + br() + br()
             + run("Portfolio data · projet 30", 8, CLAIR))
-    t.texte(260, 10, 1320, 74, run(titre, 18, PROFOND, True) + br() + run(sous_titre, 10, ARDOISE))
+    t.texte(260, 10, 1300, 74, run(titre, 18, PROFOND, True) + br() + run(sous_titre, 10, ARDOISE))
     construire(t)
     return t, (f"<dashboard name={q(nom)}><style><style-rule element='table'><format attr='background-color' value='{FOND}' /></style-rule></style>"
                f"<size maxheight='{H}' maxwidth='{W}' minheight='{H}' minwidth='{W}' /><zones>"
@@ -292,7 +293,7 @@ def tdb(nom, titre, sous_titre, construire):
 
 
 def rangee_kpi(t, kpis, y=90, h=128):
-    n, x0, larg = len(kpis), 260, 1320
+    n, x0, larg = len(kpis), 260, 1300
     w = (larg - 16 * (n - 1)) / n
     for i, (f, spark) in enumerate(kpis):
         x = x0 + i * (w + 16)
@@ -310,21 +311,21 @@ def bloc(t, f, x, y, w, h):
 def p1(t):
     rangee_kpi(t, [("K Passages 2023", "S Passages"), ("K Taux 2023", "S Taux"), ("K Évolution", None), ("K Pics", None)])
     bloc(t, "Passages par mois", 260, 236, 830, 646)
-    bloc(t, "Taux par département", 1106, 236, 474, 646)
+    bloc(t, "Taux par département", 1106, 236, 454, 646)
 
 
 def p2(t):
     rangee_kpi(t, [("K Taux max", None), ("K Pas-de-Calais", None), ("K Lundi", None), ("K Pics 2", None)])
     bloc(t, "Carte", 260, 236, 560, 646)
-    bloc(t, "Chaleur jour x mois", 836, 236, 744, 400)
-    bloc(t, "Pics par département", 836, 652, 744, 230)
+    bloc(t, "Chaleur jour x mois", 836, 236, 724, 400)
+    bloc(t, "Pics par département", 836, 652, 724, 230)
 
 
 def p3(t):
     rangee_kpi(t, [("K Services", None), ("K Hospit", None), ("K 80 ans", None)])
     bloc(t, "Passages hebdomadaires", 260, 236, 820, 316)
     bloc(t, "Épidémies", 260, 566, 820, 316)
-    bloc(t, "Services", 1096, 236, 484, 646)
+    bloc(t, "Services", 1096, 236, 464, 646)
 
 
 TDB = [tdb(PAGES[0], "Vue régionale", "Passages aux urgences et taux de recours, Hauts-de-France", p1),
